@@ -1,0 +1,36 @@
+name: Supabase migrations runner
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  run-migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check for supabase/migrations changes
+        id: changes
+        run: |
+          git fetch origin main --depth=1 || true
+          FILES=$(git diff --name-only origin/main...HEAD || true)
+          echo "Changed files:\n$FILES"
+          echo "$FILES" | grep -E '^supabase/migrations/' && echo "migrations_changed=true" >> $GITHUB_OUTPUT || echo "migrations_changed=false" >> $GITHUB_OUTPUT
+
+      - name: Install Supabase CLI
+        if: steps.changes.outputs.migrations_changed == 'true'
+        run: |
+          npm install -g supabase
+
+      - name: Run supabase migrations
+        if: steps.changes.outputs.migrations_changed == 'true'
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -e
+          echo "Running migrations against Supabase project $SUPABASE_PROJECT_REF"
+          supabase db push --project-ref "$SUPABASE_PROJECT_REF" --db-url "$SUPABASE_DB_URL" --non-interactive

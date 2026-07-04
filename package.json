@@ -1,0 +1,19 @@
+{
+  "name": "hr-renewal-alerts",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx || true",
+    "migrate": "supabase db push --project-ref \"$SUPABASE_PROJECT_REF\" --db-url \"$SUPABASE_DB_URL\" --non-interactive"
+  },
+  "dependencies": {
+    "next": "14.0.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "@supabase/supabase-js": "2.33.0",
+    "node-fetch": "3.3.2"
+  }
+}
